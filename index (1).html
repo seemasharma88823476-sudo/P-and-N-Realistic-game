@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>P and N Realistic Game - Stage 4</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #14101a; font-family: system-ui, -apple-system, sans-serif; }
+    #status {
+      position: fixed; top: 12px; left: 12px; z-index: 30;
+      color: #fff; font-size: 12px; background: rgba(0,0,0,0.72);
+      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+    }
+    #hud {
+      position: fixed; top: 12px; right: 12px; z-index: 30;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    #speedo {
+      color: #fff; background: rgba(0,0,0,0.72); padding: 8px 14px; border-radius: 10px;
+      text-align: right; min-width: 102px; border: 1px solid rgba(255,255,255,0.2);
+    }
+    #speedVal { font-size: 28px; font-weight: 700; line-height: 1; }
+    #speedUnit { font-size: 10px; opacity: 0.78; letter-spacing: 1px; margin-top: 2px; }
+    .hud-row { display: flex; gap: 6px; }
+    .hud-btn {
+      color: #fff; background: rgba(15,18,22,0.78); border: 1px solid rgba(255,255,255,0.32);
+      padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .hud-btn.on { background: rgba(255,102,0,0.85); border-color: #fff; }
+    .hud-btn svg { width: 14px; height: 14px; }
+    .ctrl-group { position: fixed; bottom: 20px; display: flex; gap: 12px; align-items: flex-end; z-index: 25; }
+    #left-controls { left: 18px; }
+    #right-controls { right: 18px; }
+    .btn {
+      width: 64px; height: 64px; border-radius: 50%; background: rgba(15,18,22,0.62);
+      border: 1.5px solid rgba(255,255,255,0.35); color: #fff;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    .btn.active { background: rgba(255,102,0,0.88); transform: scale(0.93); }
+    .btn-tall { height: 82px; border-radius: 18px; }
+    .btn-hb { width: 52px; height: 52px; border-color: rgba(255,70,70,0.78); }
+    .btn-hb.active { background: rgba(230,45,45,0.92); }
+    svg { width: 26px; height: 26px; pointer-events: none; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="status">Stage 4 — Booting...</div>
+  <div id="hud">
+    <div id="speedo">
+      <div id="speedVal">0</div>
+      <div id="speedUnit">KM/H &middot; <span id="gearLabel">N</span></div>
+    </div>
+    <div class="hud-row">
+      <button id="btnCam" class="hud-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span id="camLabel">CHASE</span>
+      </button>
+      <button id="btnAudio" class="hud-btn" type="button" aria-label="Toggle Engine Sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="audioLabel">SFX OFF</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="left-controls" class="ctrl-group">
+    <button id="btnLeft" class="btn" aria-label="Left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button id="btnRight" class="btn" aria-label="Right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+  <div id="right-controls" class="ctrl-group">
+    <button id="btnHandbrake" class="btn btn-hb" aria-label="Handbrake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M10 15V9h2.6a1.9 1.9 0 0 1 0 3.8H10"/></svg></button>
+    <button id="btnBrake" class="btn btn-tall" aria-label="Brake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+    <button id="btnGas" class="btn btn-tall" aria-label="Gas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const statusEl = document.getElementById('status');
+    const speedValEl = document.getElementById('speedVal');
+    const gearLabelEl = document.getElementById('gearLabel');
+    const camLabelEl = document.getElementById('camLabel');
+    const audioBtn = document.getElementById('btnAudio');
+    const audioLabelEl = document.getElementById('audioLabel');
+
+    window.addEventListener('error', (e) => {
+      statusEl.textContent = 'Error: ' + (e.message || 'runtime');
+    });
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x4b3341, 0.0022);
+
+    // Dusk sky dome
+    const skyC = document.createElement('canvas'); skyC.width = 16; skyC.height = 256;
+    const sctx = skyC.getContext('2d');
+    const g = sctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#14172b'); g.addColorStop(0.45, '#4b2a47'); g.addColorStop(0.75, '#d4623f'); g.addColorStop(1, '#f4a259');
+    sctx.fillStyle = g; sctx.fillRect(0, 0, 16, 256);
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(780, 20, 12), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyC), side: THREE.BackSide, depthWrite: false })));
+
+    scene.add(new THREE.HemisphereLight(0xffc399, 0x221d2b, 1.15));
+    const sun = new THREE.DirectionalLight(0xffcf9e, 2.5);
+    sun.position.set(25, 25, 15);
+    scene.add(sun);
+
+    // Highway road
+    const roadC = document.createElement('canvas'); roadC.width = 512; roadC.height = 512;
+    const rctx = roadC.getContext('2d');
+    rctx.fillStyle = '#1b1d24'; rctx.fillRect(0, 0, 512, 512);
+    rctx.fillStyle = '#e6eaf0'; rctx.fillRect(18, 0, 12, 512); rctx.fillRect(482, 0, 12, 512);
+    rctx.fillStyle = '#ffb838'; rctx.fillRect(249, 25, 14, 185); rctx.fillRect(249, 295, 14, 185);
+    const roadTex = new THREE.CanvasTexture(roadC);
+    roadTex.wrapS = THREE.ClampToEdgeWrapping; roadTex.wrapT = THREE.RepeatWrapping; roadTex.repeat.set(1, 140);
+
+    const roadWidth = 15, roadLength = 2400;
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(roadWidth, roadLength), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.65 }));
+    road.rotation.x = -Math.PI / 2;
+    scene.add(road);
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2800), new THREE.MeshStandardMaterial({ color: 0x27202b, roughness: 0.96 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
+    scene.add(ground);
+
+    // Guardrails + Street lamps
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xc2c8d2, metalness: 0.75, roughness: 0.35 });
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x3f434c });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
+    const lRail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.5, roadLength), railMat); lRail.position.set(-roadWidth / 2 - 0.65, 0.68, 0);
+    const rRail = lRail.clone(); rRail.position.x = roadWidth / 2 + 0.65;
+    scene.add(lRail, rRail);
+
+    const poleGeo = new THREE.CylinderGeometry(0.08, 0.12, 6.6, 6);
+    const bulbGeo = new THREE.BoxGeometry(0.8, 0.18, 0.35);
+    for (let z = -roadLength / 2 + 40; z < roadLength / 2 - 40; z += 50) {
+      [-1, 1].forEach((side) => {
+        const px = side * (roadWidth / 2 + 1.25);
+        const pole = new THREE.Mesh(poleGeo, postMat); pole.position.set(px, 3.3, z); scene.add(pole);
+        const bulb = new THREE.Mesh(bulbGeo, lampMat); bulb.position.set(px - side * 0.8, 6.5, z); scene.add(bulb);
+      });
+    }
+
+    // Mountains
+    const mtnMat = new THREE.MeshStandardMaterial({ color: 0x231829, roughness: 1 });
+    for (let i = 0; i < 34; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const r = 80 + Math.random() * 150, h = 55 + Math.random() * 140;
+      const mtn = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), mtnMat);
+      mtn.position.set(side * (110 + Math.random() * 280), h / 2 - 6, (Math.random() - 0.5) * 2300);
+      scene.add(mtn);
+    }
+
+    // Car + Brake/Headlight glow
+    const carRoot = new THREE.Group(), carBody = new THREE.Group();
+    carRoot.add(carBody); scene.add(carRoot);
+
+    const brakeMat = new THREE.MeshBasicMaterial({ color: 0xff2211, transparent: true, opacity: 0.16 });
+    const brakeBar = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 0.08), brakeMat);
+    brakeBar.position.set(0, 0.72, -2.18);
+    carBody.add(brakeBar);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    new HDRLoader().load('./sky.hdr', (hdr) => {
+      const rt = pmrem.fromEquirectangular(hdr);
+      scene.environment = rt.texture;
+      hdr.dispose(); pmrem.dispose();
+    }, undefined, () => {});
+
+    new GLTFLoader().load('./car.glb', (gltf) => {
+      const m = gltf.scene;
+      const box = new THREE.Box3().setFromObject(m);
+      const sz = box.getSize(new THREE.Vector3());
+      m.scale.setScalar(4.4 / (Math.max(sz.x, sz.y, sz.z) || 1));
+      box.setFromObject(m); m.position.y -= box.min.y;
+      carBody.add(m);
+      statusEl.textContent = 'Stage 4 — Ready!';
+    }, undefined, () => { statusEl.textContent = 'Car load error'; });
+
+    // Web Audio RPM-synced engine synth (user-toggled for mobile autoplay rules)
+    let audioCtx = null, oscMain = null, oscSub = null, gainNode = null, audioOn = false;
+    function toggleAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        oscMain = audioCtx.createOscillator();
+        oscSub = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        gainNode = audioCtx.createGain();
+        oscMain.type = 'sawtooth';
+        oscSub.type = 'triangle';
+        filter.type = 'lowpass';
+        filter.frequency.value = 520;
+        gainNode.gain.value = 0.0001;
+        oscMain.connect(filter); oscSub.connect(filter); filter.connect(gainNode); gainNode.connect(audioCtx.destination);
+        oscMain.start(); oscSub.start();
+      }
+      audioOn = !audioOn;
+      if (audioOn && audioCtx.state === 'suspended') audioCtx.resume();
+      audioBtn.classList.toggle('on', audioOn);
+      audioLabelEl.textContent = audioOn ? 'SFX ON' : 'SFX OFF';
+    }
+    audioBtn.addEventListener('click', toggleAudio);
+
+    // Controls
+    const input = { left: false, right: false, gas: false, brake: false, handbrake: false };
+    function bind(id, k) {
+      const el = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); input[k] = true; el.classList.add('active'); };
+      const off = (e) => { e.preventDefault(); input[k] = false; el.classList.remove('active'); };
+      el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+    }
+    bind('btnLeft', 'left'); bind('btnRight', 'right'); bind('btnGas', 'gas'); bind('btnBrake', 'brake'); bind('btnHandbrake', 'handbrake');
+
+    const camModes = ['CHASE', 'FAR', 'HOOD']; let camIdx = 0;
+    document.getElementById('btnCam').addEventListener('click', () => {
+      camIdx = (camIdx + 1) % camModes.length; camLabelEl.textContent = camModes[camIdx];
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') input.gas = true;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = true;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+      if (e.code === 'Space') input.handbrake = true;
+      if (e.code === 'KeyC') { camIdx = (camIdx + 1) % camModes.length; camLabelEl.textContent = camModes[camIdx]; }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') input.gas = false;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+      if (e.code === 'Space') input.handbrake = false;
+    });
+
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 1200);
+    const camPos = new THREE.Vector3(0, 2.4, -7.2), camLook = new THREE.Vector3();
+    let speed = 0, heading = 0, steer = 0, pitch = 0, roll = 0;
+    const maxSpeed = 76, clock = new THREE.Clock();
+
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    function getGear(kmh, spd) {
+      if (spd < -0.5) return 'R';
+      if (kmh < 4) return 'N';
+      if (kmh < 48) return '1';
+      if (kmh < 88) return '2';
+      if (kmh < 132) return '3';
+      if (kmh < 178) return '4';
+      if (kmh < 225) return '5';
+      return '6';
+    }
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05), prev = speed;
+      let acc = 0;
+      if (input.gas) acc += 28;
+      if (input.brake) acc -= speed > 0.5 ? 42 : 15;
+      if (input.handbrake) speed *= Math.max(0, 1 - 3.6 * dt);
+      if (!input.gas && !input.brake) speed *= Math.max(0, 1 - 1.15 * dt);
+      speed = Math.max(-15, Math.min(maxSpeed, speed + acc * dt));
+      if (Math.abs(speed) < 0.08 && !input.gas && !input.brake) speed = 0;
+
+      steer = THREE.MathUtils.lerp(steer, (input.left ? 1 : 0) - (input.right ? 1 : 0), Math.min(1, dt * 8));
+      const sf = Math.min(1, Math.abs(speed) / 8), dir = speed >= 0 ? 1 : -1;
+      heading += steer * 1.95 * sf * (input.handbrake && Math.abs(speed) > 4 ? 1.55 : 1) * dir * dt;
+
+      const fx = Math.sin(heading), fz = Math.cos(heading);
+      carRoot.position.x = THREE.MathUtils.clamp(carRoot.position.x + fx * speed * dt, -roadWidth / 2 + 1.05, roadWidth / 2 - 1.05);
+      carRoot.position.z += fz * speed * dt;
+      if (Math.abs(carRoot.position.z) > roadLength / 2 - 80) {
+        carRoot.position.z = -Math.sign(carRoot.position.z) * (roadLength / 2 - 100);
+        camPos.z = carRoot.position.z - fz * 7.2;
+      }
+      carRoot.rotation.y = heading;
+
+      const longAcc = (speed - prev) / Math.max(dt, 0.001);
+      pitch = THREE.MathUtils.lerp(pitch, THREE.MathUtils.clamp(-longAcc * 0.0024, -0.06, 0.06), Math.min(1, dt * 7));
+      roll = THREE.MathUtils.lerp(roll, THREE.MathUtils.clamp(-steer * sf * (input.handbrake ? 0.08 : 0.048), -0.085, 0.085), Math.min(1, dt * 7));
+      carBody.rotation.x = pitch; carBody.rotation.z = roll;
+
+      const braking = input.brake || input.handbrake;
+      brakeMat.opacity = THREE.MathUtils.lerp(brakeMat.opacity, braking ? 0.95 : 0.16, Math.min(1, dt * 12));
+
+      const mode = camModes[camIdx];
+      const ideal = mode === 'CHASE'
+        ? new THREE.Vector3(carRoot.position.x - fx * 6.8, carRoot.position.y + 2.3, carRoot.position.z - fz * 6.8)
+        : mode === 'FAR'
+          ? new THREE.Vector3(carRoot.position.x - fx * 10.5, carRoot.position.y + 3.8, carRoot.position.z - fz * 10.5)
+          : new THREE.Vector3(carRoot.position.x + fx * 0.45, carRoot.position.y + 1.15, carRoot.position.z + fz * 0.45);
+      camPos.lerp(ideal, mode === 'HOOD' ? 1 : Math.min(1, dt * 6.5));
+      camera.position.copy(camPos);
+      const la = mode === 'HOOD' ? 14 : 3.2;
+      camLook.set(carRoot.position.x + fx * la, carRoot.position.y + 1.0, carRoot.position.z + fz * la);
+      camera.lookAt(camLook);
+
+      camera.fov = THREE.MathUtils.lerp(camera.fov, 54 + (Math.abs(speed) / maxSpeed) * 22, Math.min(1, dt * 5));
+      camera.updateProjectionMatrix();
+
+      const kmh = Math.round(Math.abs(speed) * 3.6);
+      speedValEl.textContent = kmh;
+      gearLabelEl.textContent = getGear(kmh, speed);
+
+      if (audioCtx && audioOn) {
+        const rpmRatio = ((kmh % 46) / 46) * 0.75 + (input.gas ? 0.25 : 0);
+        const freq = 62 + kmh * 0.75 + rpmRatio * 140;
+        oscMain.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+        oscSub.frequency.setTargetAtTime(freq * 0.5, audioCtx.currentTime, 0.05);
+        gainNode.gain.setTargetAtTime(input.gas ? 0.08 : 0.028, audioCtx.currentTime, 0.08);
+      } else if (gainNode) {
+        gainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+      }
+
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>
