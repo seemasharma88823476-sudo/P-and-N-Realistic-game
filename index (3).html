@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #120e1a; font-family: system-ui, sans-serif; color: #fff; }
-    #err { position: fixed; left: 12px; right: 12px; bottom: 112px; z-index: 90; background: #8c121c; padding: 10px 12px; border-radius: 10px; font-size: 12px; display: none; white-space: pre-wrap; }
+    #err { position: fixed; left: 12px; right: 12px; bottom: 115px; z-index: 99; background: #9b1c28; padding: 10px 12px; border-radius: 10px; font-size: 12px; display: none; white-space: pre-wrap; }
     #startScreen { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, rgba(16,14,28,0.95), rgba(42,20,40,0.96)); }
     .title { font-size: clamp(26px, 6vw, 44px); font-weight: 900; margin: 0 0 16px; text-align: center; }
     .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 520px; margin-bottom: 16px; }
@@ -16,7 +16,7 @@
     .mode b { display: block; font-size: 14px; margin-bottom: 3px; }
     .mode span { font-size: 11px; opacity: 0.78; }
     #btnPlay { width: 100%; max-width: 520px; height: 50px; border: none; border-radius: 12px; background: linear-gradient(90deg, #ff5e1a, #ff9933); color: #111; font-size: 15px; font-weight: 900; cursor: pointer; }
-    #assetInfo { margin-top: 10px; font-size: 11px; opacity: 0.7; }
+    #assetInfo { margin-top: 10px; font-size: 11px; opacity: 0.75; }
     #status, #missionBox { position: fixed; left: 12px; z-index: 30; display: none; font-size: 12px; background: rgba(0,0,0,0.72); padding: 6px 10px; border-radius: 8px; }
     #status { top: 12px; }
     #missionBox { top: 48px; color: #ffd9a8; font-weight: 700; }
@@ -57,7 +57,7 @@
       <button class="mode" data-mode="freeroam" type="button"><b>Free Roam</b><span>Open highway</span></button>
     </div>
     <button id="btnPlay" type="button">Start Driving</button>
-    <div id="assetInfo">Loading car.glb &amp; sky.hdr...</div>
+    <div id="assetInfo">Loading car.glb...</div>
   </div>
   <div id="status">Stage 4 &middot; <span id="modeBadge">RACING</span></div>
   <div id="missionBox">Gate 1 | 0.0s</div>
@@ -80,9 +80,9 @@
       <button id="btnGas" class="btn btn-tall" aria-label="Gas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
   </div>
+
   <script type="module">
     import * as THREE from 'three';
-    import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     const errEl = document.getElementById('err');
@@ -116,7 +116,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.15;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -129,8 +129,8 @@
     sctx.fillStyle = g; sctx.fillRect(0, 0, 16, 256);
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(780, 20, 12), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyC), side: THREE.BackSide, depthWrite: false })));
 
-    scene.add(new THREE.HemisphereLight(0xffc399, 0x221d2b, 1.15));
-    const sun = new THREE.DirectionalLight(0xffcf9e, 2.5); sun.position.set(25, 25, 15); scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0xffc399, 0x221d2b, 1.35));
+    const sun = new THREE.DirectionalLight(0xffcf9e, 2.8); sun.position.set(25, 25, 15); scene.add(sun);
 
     const roadC = document.createElement('canvas'); roadC.width = 512; roadC.height = 512;
     const rctx = roadC.getContext('2d');
@@ -185,12 +185,6 @@
     const brakeBar = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 0.08), brakeMat);
     brakeBar.position.set(0, 0.72, -2.18); carBody.add(brakeBar);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    new HDRLoader().load('./sky.hdr', (hdr) => {
-      const rt = pmrem.fromEquirectangular(hdr);
-      scene.environment = rt.texture; hdr.dispose(); pmrem.dispose();
-    }, undefined, () => {});
-
     new GLTFLoader().load('./car.glb', (gltf) => {
       const m = gltf.scene;
       const box = new THREE.Box3().setFromObject(m);
@@ -198,7 +192,7 @@
       m.scale.setScalar(4.4 / (Math.max(sz.x, sz.y, sz.z) || 1));
       box.setFromObject(m); m.position.y -= box.min.y;
       carBody.add(m);
-      assetInfoEl.textContent = 'SF90 XX & Dusk HDRI ready.';
+      assetInfoEl.textContent = 'SF90 XX ready.';
     }, undefined, () => { assetInfoEl.textContent = 'Car fallback active.'; });
 
     let audioCtx = null, oscMain = null, oscSub = null, gainNode = null, audioOn = false;
@@ -318,3 +312,8 @@
         speedValEl.textContent = kmh; gearLabelEl.textContent = getGear(kmh, speed);
         raceTime += dt; gateGroup.visible = gameMode !== 'freeroam';
         if (gameMode === 'racing') {
+          if (carRoot.position.z >= gateGroup.position.z) { raceGate += 1; gateGroup.position.z += 350; }
+          missionBoxEl.textContent = `Gate ${raceGate} | Time ${raceTime.toFixed(1)}s`;
+        } else if (gameMode === 'missions') {
+          if (missionStep === 1 && topSpeedSeen >= 140) missionStep = 2;
+          if (missionStep ===
