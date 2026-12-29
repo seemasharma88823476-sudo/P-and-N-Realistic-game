@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>P and N Realistic Game - Stage 3 EASY</title>
+  <title>P and N Realistic Game - Stage 3</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: #19131f; font-family: system-ui, sans-serif; }
@@ -45,7 +45,7 @@
   </script>
 </head>
 <body>
-  <div id="status">Stage 3 EASY — Loading...</div>
+  <div id="status">Stage 3 — Booting...</div>
   <div id="hud">
     <div id="speedo"><div id="speedVal">0</div><div id="speedUnit">KM/H</div></div>
     <button id="btnCam" type="button">CAM: <span id="camLabel">CHASE</span></button>
@@ -70,6 +70,10 @@
     const speedValEl = document.getElementById('speedVal');
     const camLabelEl = document.getElementById('camLabel');
 
+    window.addEventListener('error', (e) => {
+      statusEl.textContent = 'Error: ' + (e.message || 'runtime');
+    });
+
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -87,12 +91,11 @@
     sctx.fillStyle = g; sctx.fillRect(0, 0, 16, 256);
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(780, 20, 12), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyC), side: THREE.BackSide, depthWrite: false })));
 
-    scene.add(new THREE.HemisphereLight(0xffc399, 0x221d2b, 1.1));
+    scene.add(new THREE.HemisphereLight(0xffc399, 0x221d2b, 1.15));
     const sun = new THREE.DirectionalLight(0xffcf9e, 2.4);
     sun.position.set(25, 25, 15);
     scene.add(sun);
 
-    // Road
     const roadC = document.createElement('canvas'); roadC.width = 512; roadC.height = 512;
     const rctx = roadC.getContext('2d');
     rctx.fillStyle = '#1b1d24'; rctx.fillRect(0, 0, 512, 512);
@@ -110,7 +113,6 @@
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
     scene.add(ground);
 
-    // Guardrails + Lamps
     const railMat = new THREE.MeshStandardMaterial({ color: 0xc2c8d2, metalness: 0.75, roughness: 0.35 });
     const postMat = new THREE.MeshStandardMaterial({ color: 0x3f434c });
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
@@ -128,7 +130,6 @@
       });
     }
 
-    // Mountains
     const mtnMat = new THREE.MeshStandardMaterial({ color: 0x231829, roughness: 1 });
     for (let i = 0; i < 34; i++) {
       const side = i % 2 === 0 ? -1 : 1;
@@ -138,12 +139,11 @@
       scene.add(mtn);
     }
 
-    // Car
     const carRoot = new THREE.Group(), carBody = new THREE.Group();
     carRoot.add(carBody); scene.add(carRoot);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
-    new HDRLoader().load('./sky.hdr?v=' + Date.now(), (hdr) => {
+    new HDRLoader().load('./sky.hdr', (hdr) => {
       const rt = pmrem.fromEquirectangular(hdr);
       scene.environment = rt.texture;
       hdr.dispose(); pmrem.dispose();
@@ -156,7 +156,7 @@
       m.scale.setScalar(4.4 / (Math.max(sz.x, sz.y, sz.z) || 1));
       box.setFromObject(m); m.position.y -= box.min.y;
       carBody.add(m);
-      statusEl.textContent = 'Stage 3 EASY — Ready!';
+      statusEl.textContent = 'Stage 3 — Ready!';
     }, undefined, () => { statusEl.textContent = 'Car load error'; });
 
     const input = { left: false, right: false, gas: false, brake: false, handbrake: false };
@@ -178,7 +178,11 @@
     let speed = 0, heading = 0, steer = 0, pitch = 0, roll = 0;
     const maxSpeed = 72, clock = new THREE.Clock();
 
-    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
     (function loop() {
       requestAnimationFrame(loop);
@@ -221,4 +225,11 @@
       camLook.set(carRoot.position.x + fx * la, carRoot.position.y + 1.0, carRoot.position.z + fz * la);
       camera.lookAt(camLook);
 
-      camera.fov = THREE.MathUtils.lerp(camera.fov, 54 + (
+      camera.fov = THREE.MathUtils.lerp(camera.fov, 54 + (Math.abs(speed) / maxSpeed) * 20, Math.min(1, dt * 5));
+      camera.updateProjectionMatrix();
+      speedValEl.textContent = Math.round(Math.abs(speed) * 3.6);
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>
