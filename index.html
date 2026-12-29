@@ -3,30 +3,35 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>P and N Realistic Game - Stage 2</title>
+  <title>P and N Realistic Game - Stage 3 FIXED</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #111; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #17121c; font-family: system-ui, -apple-system, sans-serif; }
     #status {
-      position: fixed; top: 12px; left: 12px; z-index: 20;
-      color: #eee; font-size: 12px; line-height: 1.4;
-      background: rgba(0,0,0,0.55); padding: 6px 10px; border-radius: 6px;
-      backdrop-filter: blur(4px);
+      position: fixed; top: 12px; left: 12px; z-index: 30;
+      color: #fff; font-size: 12px; line-height: 1.35;
+      background: rgba(0,0,0,0.68); padding: 7px 11px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(5px);
     }
     #hud {
-      position: fixed; top: 12px; right: 12px; z-index: 20;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+      position: fixed; top: 12px; right: 12px; z-index: 30;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
     }
     #speedo {
-      color: #fff; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; background: rgba(0,0,0,0.68); border: 1px solid rgba(255,255,255,0.2);
       padding: 8px 14px; border-radius: 10px; backdrop-filter: blur(6px);
       text-align: right; min-width: 96px;
     }
     #speedVal { font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.5px; }
-    #speedUnit { font-size: 10px; opacity: 0.75; letter-spacing: 1px; margin-top: 2px; }
-    #controls {
-      position: fixed; inset: 0; z-index: 15; pointer-events: none;
+    #speedUnit { font-size: 10px; opacity: 0.78; letter-spacing: 1px; margin-top: 2px; }
+    #btnCam {
+      color: #fff; background: rgba(15,18,22,0.72); border: 1px solid rgba(255,255,255,0.32);
+      padding: 6px 11px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px; backdrop-filter: blur(6px);
+      cursor: pointer;
     }
+    #btnCam svg { width: 14px; height: 14px; }
+    #controls { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
     .ctrl-group {
       position: fixed; bottom: 20px; display: flex; gap: 12px; align-items: flex-end; pointer-events: auto;
     }
@@ -34,27 +39,17 @@
     #right-controls { right: 18px; }
     .btn {
       width: 64px; height: 64px; border-radius: 50%;
-      background: rgba(15, 18, 22, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 18, 22, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
       backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center;
       color: #fff; touch-action: none;
-      transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease;
+      transition: transform 0.06s ease, background 0.08s ease;
     }
-    .btn.active {
-      background: rgba(255, 102, 0, 0.75);
-      border-color: #fff;
-      transform: scale(0.93);
-    }
-    .btn-tall {
-      height: 82px; border-radius: 18px; width: 64px;
-    }
-    .btn-handbrake {
-      width: 52px; height: 52px; border-color: rgba(255, 70, 70, 0.6);
-    }
-    .btn-handbrake.active {
-      background: rgba(230, 45, 45, 0.85);
-    }
+    .btn.active { background: rgba(255, 102, 0, 0.85); border-color: #fff; transform: scale(0.93); }
+    .btn-tall { height: 82px; border-radius: 18px; width: 64px; }
+    .btn-handbrake { width: 52px; height: 52px; border-color: rgba(255, 70, 70, 0.72); }
+    .btn-handbrake.active { background: rgba(230, 45, 45, 0.9); }
     svg { width: 28px; height: 28px; pointer-events: none; }
     .btn-handbrake svg { width: 22px; height: 22px; }
   </style>
@@ -68,15 +63,22 @@
   </script>
 </head>
 <body>
-  <div id="status">Loading HDR &amp; Car...</div>
+  <div id="status">Stage 3 FIXED — Loading world...</div>
   <div id="hud">
     <div id="speedo">
       <div id="speedVal">0</div>
       <div id="speedUnit">KM/H</div>
     </div>
+    <button id="btnCam" type="button" aria-label="Switch Camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span id="camLabel">CHASE</span>
+    </button>
   </div>
 
-  <!-- Custom SVG Mobile Touch Controls -->
+  <!-- Custom SVG Mobile Touch Controls (No Emojis) -->
   <div id="controls">
     <div id="left-controls" class="ctrl-group">
       <button id="btnLeft" class="btn" aria-label="Steer Left">
@@ -118,91 +120,186 @@
 
     const statusEl = document.getElementById('status');
     const speedValEl = document.getElementById('speedVal');
+    const camLabelEl = document.getElementById('camLabel');
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x282430, 0.0028);
 
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 600);
-    camera.position.set(0, 2.2, 6.2);
+    // Sunset gradient sky dome (always visible even if HDRI is slow or fails)
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 32; skyCanvas.height = 256;
+    const sctx = skyCanvas.getContext('2d');
+    const grad = sctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#14172b');
+    grad.addColorStop(0.38, '#3b2444');
+    grad.addColorStop(0.66, '#b84a39');
+    grad.addColorStop(0.84, '#f2994a');
+    grad.addColorStop(1.0, '#4a3542');
+    sctx.fillStyle = grad;
+    sctx.fillRect(0, 0, 32, 256);
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(780, 24, 16),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false })
+    );
+    scene.add(skyDome);
 
-    const sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
-    sun.position.set(20, 30, 15);
+    scene.fog = new THREE.FogExp2(0x4b3341, 0.0021);
+
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 1200);
+    camera.position.set(0, 2.4, -7.2);
+
+    const hemi = new THREE.HemisphereLight(0xffb88c, 0x221e2b, 1.05);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffca96, 2.6);
+    sun.position.set(30, 22, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 1;
-    sun.shadow.camera.far = 120;
-    const sBound = 28;
-    sun.shadow.camera.left = -sBound;
-    sun.shadow.camera.right = sBound;
-    sun.shadow.camera.top = sBound;
-    sun.shadow.camera.bottom = -sBound;
+    sun.shadow.camera.far = 140;
+    const sb = 32;
+    sun.shadow.camera.left = -sb; sun.shadow.camera.right = sb;
+    sun.shadow.camera.top = sb; sun.shadow.camera.bottom = -sb;
     scene.add(sun);
     scene.add(sun.target);
 
-    // Asphalt ground with subtle procedural grid/road markings so speed is clearly visible
-    const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#25272d';
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(0, 0, 512, 512);
-    ctx.fillStyle = 'rgba(255,255,255,0.035)';
-    for (let i = 0; i < 600; i++) {
-      ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    // Asphalt highway texture with lane lines & curbs
+    const roadCanvas = document.createElement('canvas');
+    roadCanvas.width = 512; roadCanvas.height = 512;
+    const rctx = roadCanvas.getContext('2d');
+    rctx.fillStyle = '#181a20';
+    rctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 7500; i++) {
+      const v = 20 + Math.floor(Math.random() * 26);
+      rctx.fillStyle = `rgb(${v},${v},${v + 3})`;
+      rctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
     }
-    const groundTex = new THREE.CanvasTexture(canvas);
-    groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
-    groundTex.repeat.set(90, 90);
-    groundTex.anisotropy = 4;
+    rctx.fillStyle = '#e8ecf2';
+    rctx.fillRect(18, 0, 12, 512);
+    rctx.fillRect(482, 0, 12, 512);
+    rctx.fillStyle = '#ffb838';
+    rctx.fillRect(249, 20, 14, 195);
+    rctx.fillRect(249, 295, 14, 195);
 
+    const roadTex = new THREE.CanvasTexture(roadCanvas);
+    roadTex.wrapS = THREE.ClampToEdgeWrapping;
+    roadTex.wrapT = THREE.RepeatWrapping;
+    roadTex.repeat.set(1, 140);
+    roadTex.anisotropy = 8;
+
+    const roadWidth = 15;
+    const roadLength = 2400;
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(roadWidth, roadLength),
+      new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.58, metalness: 0.16 })
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.receiveShadow = true;
+    scene.add(road);
+
+    // Terrain ground
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(1200, 1200),
-      new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.88, metalness: 0.05 })
+      new THREE.PlaneGeometry(2400, 2800),
+      new THREE.MeshStandardMaterial({ color: 0x261f29, roughness: 0.96, metalness: 0.0 })
     );
     ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.06;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Load HDRI environment
-    try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const hdrTex = await new HDRLoader().loadAsync('./sky.hdr');
-      const envRT = pmrem.fromEquirectangular(hdrTex);
-      scene.environment = envRT.texture;
-      scene.background = envRT.texture;
-      hdrTex.dispose();
-      pmrem.dispose();
-    } catch (e) {
-      console.warn('HDR load issue:', e);
+    // Guardrails & glowing dusk street lamps
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xc5cbd4, roughness: 0.32, metalness: 0.8 });
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x3b3e47, roughness: 0.6, metalness: 0.5 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
+
+    const leftRail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, roadLength), railMat);
+    leftRail.position.set(-roadWidth / 2 - 0.65, 0.68, 0);
+    const rightRail = leftRail.clone();
+    rightRail.position.x = roadWidth / 2 + 0.65;
+    scene.add(leftRail, rightRail);
+
+    const poleGeo = new THREE.CylinderGeometry(0.08, 0.12, 6.6, 6);
+    const armGeo = new THREE.BoxGeometry(1.9, 0.12, 0.14);
+    const bulbGeo = new THREE.BoxGeometry(0.85, 0.18, 0.36);
+
+    for (let z = -roadLength / 2 + 40; z < roadLength / 2 - 40; z += 48) {
+      [-1, 1].forEach((side) => {
+        const px = side * (roadWidth / 2 + 1.25);
+        const pole = new THREE.Mesh(poleGeo, postMat);
+        pole.position.set(px, 3.3, z);
+        scene.add(pole);
+
+        const arm = new THREE.Mesh(armGeo, postMat);
+        arm.position.set(px - side * 0.8, 6.5, z);
+        scene.add(arm);
+
+        const bulb = new THREE.Mesh(bulbGeo, lampMat);
+        bulb.position.set(px - side * 1.4, 6.38, z);
+        scene.add(bulb);
+      });
     }
 
-    // Car hierarchy: carRoot moves/rotates on the road, carBody tilts for weight transfer
+    // Sunset mountain range silhouettes
+    const mtnMat = new THREE.MeshStandardMaterial({ color: 0x24192a, roughness: 1.0, metalness: 0.0 });
+    for (let i = 0; i < 36; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const r = 80 + Math.random() * 160;
+      const h = 55 + Math.random() * 150;
+      const mtn = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), mtnMat);
+      mtn.position.set(
+        side * (110 + Math.random() * 290),
+        h / 2 - 6,
+        (Math.random() - 0.5) * 2300
+      );
+      mtn.rotation.y = Math.random() * Math.PI;
+      scene.add(mtn);
+    }
+
+    // Car hierarchy
     const carRoot = new THREE.Group();
     const carBody = new THREE.Group();
     carRoot.add(carBody);
     scene.add(carRoot);
 
-    let carLoaded = false;
+    const brakeGlowMat = new THREE.MeshBasicMaterial({ color: 0xff2211, transparent: true, opacity: 0.16 });
+    const brakeBar = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 0.08), brakeGlowMat);
+    brakeBar.position.set(0, 0.72, -2.18);
+    carBody.add(brakeBar);
+
+    const brakeLight = new THREE.PointLight(0xff1e10, 0.4, 8);
+    brakeLight.position.set(0, 0.75, -2.5);
+    carBody.add(brakeLight);
+
+    // Optional HDRI reflection map (cache-busted so updates apply cleanly)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    new HDRLoader().load(
+      './sky.hdr?v=' + Date.now(),
+      (hdrTex) => {
+        const envRT = pmrem.fromEquirectangular(hdrTex);
+        scene.environment = envRT.texture;
+        hdrTex.dispose();
+        pmrem.dispose();
+      },
+      undefined,
+      () => {}
+    );
+
+    // Car GLB loader
     new GLTFLoader().load(
       './car.glb',
       (gltf) => {
         const model = gltf.scene;
         model.traverse((obj) => {
-          if (obj.isMesh) {
-            obj.castShadow = true;
-            obj.receiveShadow = true;
-          }
+          if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
         });
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
@@ -211,24 +308,17 @@
         box.setFromObject(model);
         model.position.y -= box.min.y;
         carBody.add(model);
-        carLoaded = true;
-        statusEl.textContent = 'Ready — Drive!';
-        setTimeout(() => { statusEl.style.opacity = '0.6'; }, 2500);
+        statusEl.textContent = 'Stage 3 FIXED — Ready!';
+        setTimeout(() => { statusEl.style.opacity = '0.55'; }, 2500);
       },
       (xhr) => {
-        if (xhr.total) {
-          statusEl.textContent = `Loading Car... ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
-        }
+        if (xhr.total) statusEl.textContent = `Loading Car... ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
       },
-      (err) => {
-        console.error(err);
-        statusEl.textContent = 'Failed to load car.glb';
-      }
+      () => { statusEl.textContent = 'Car load failed'; }
     );
 
-    // Input state (touch + keyboard)
+    // Controls + camera modes
     const input = { left: false, right: false, gas: false, brake: false, handbrake: false };
-
     function bindBtn(id, key) {
       const el = document.getElementById(id);
       const on = (e) => { e.preventDefault(); input[key] = true; el.classList.add('active'); };
@@ -244,12 +334,23 @@
     bindBtn('btnBrake', 'brake');
     bindBtn('btnHandbrake', 'handbrake');
 
+    const camModes = ['CHASE', 'FAR', 'HOOD'];
+    let camModeIdx = 0;
+    document.getElementById('btnCam').addEventListener('click', () => {
+      camModeIdx = (camModeIdx + 1) % camModes.length;
+      camLabelEl.textContent = camModes[camModeIdx];
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') input.gas = true;
       if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = true;
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
       if (e.code === 'Space') input.handbrake = true;
+      if (e.code === 'KeyC') {
+        camModeIdx = (camModeIdx + 1) % camModes.length;
+        camLabelEl.textContent = camModes[camModeIdx];
+      }
     });
     window.addEventListener('keyup', (e) => {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') input.gas = false;
@@ -259,15 +360,9 @@
       if (e.code === 'Space') input.handbrake = false;
     });
 
-    // Driving physics state
-    let speed = 0;         // m/s
-    let heading = 0;       // radians
-    let steerAngle = 0;    // smoothed steering input (-1..1)
-    let pitch = 0;         // squat/dive
-    let roll = 0;          // body roll
-    const maxSpeed = 68;   // ~245 km/h
-    const maxReverse = -14;
-    const camPos = new THREE.Vector3(0, 2.5, 6.8);
+    let speed = 0, heading = 0, steerAngle = 0, pitch = 0, roll = 0;
+    const maxSpeed = 72, maxReverse = -14;
+    const camPos = new THREE.Vector3(0, 2.4, -7.2);
     const camLook = new THREE.Vector3();
     const clock = new THREE.Clock();
 
@@ -283,25 +378,14 @@
 
       const prevSpeed = speed;
       let accel = 0;
+      if (input.gas) accel += 26;
+      if (input.brake) accel -= speed > 0.5 ? 40 : 14;
+      if (input.handbrake) speed *= Math.max(0, 1 - 3.6 * dt);
+      if (!input.gas && !input.brake) speed *= Math.max(0, 1 - 1.15 * dt);
 
-      if (input.gas) accel += 24;
-      if (input.brake) {
-        if (speed > 0.5) accel -= 38;
-        else accel -= 14;
-      }
-      if (input.handbrake) {
-        speed *= Math.max(0, 1 - 3.5 * dt);
-      }
-
-      // Natural rolling resistance / drag
-      if (!input.gas && !input.brake) {
-        speed *= Math.max(0, 1 - 1.15 * dt);
-      }
-      speed += accel * dt;
-      speed = Math.max(maxReverse, Math.min(maxSpeed, speed));
+      speed = Math.max(maxReverse, Math.min(maxSpeed, speed + accel * dt));
       if (Math.abs(speed) < 0.08 && !input.gas && !input.brake) speed = 0;
 
-      // Steering with drift boost when handbraking
       const steerTarget = (input.left ? 1 : 0) - (input.right ? 1 : 0);
       steerAngle = THREE.MathUtils.lerp(steerAngle, steerTarget, Math.min(1, dt * 8));
 
@@ -310,14 +394,22 @@
       const driftMult = input.handbrake && Math.abs(speed) > 4 ? 1.55 : 1.0;
       heading += steerAngle * 1.9 * speedFactor * driftMult * dirSign * dt;
 
-      // Move car
       const forwardX = Math.sin(heading);
       const forwardZ = Math.cos(heading);
       carRoot.position.x += forwardX * speed * dt;
       carRoot.position.z += forwardZ * speed * dt;
+
+      const limitX = roadWidth / 2 - 1.05;
+      if (carRoot.position.x > limitX) { carRoot.position.x = limitX; speed *= 0.88; }
+      if (carRoot.position.x < -limitX) { carRoot.position.x = -limitX; speed *= 0.88; }
+
+      if (Math.abs(carRoot.position.z) > roadLength / 2 - 80) {
+        carRoot.position.z = -Math.sign(carRoot.position.z) * (roadLength / 2 - 100);
+        camPos.z = carRoot.position.z - forwardZ * 7.2;
+      }
+
       carRoot.rotation.y = heading;
 
-      // Weight transfer (squat / dive / roll)
       const longAccel = (speed - prevSpeed) / Math.max(dt, 0.001);
       const targetPitch = THREE.MathUtils.clamp(-longAccel * 0.0022, -0.055, 0.055);
       const targetRoll = THREE.MathUtils.clamp(-steerAngle * speedFactor * (input.handbrake ? 0.075 : 0.045), -0.08, 0.08);
@@ -326,27 +418,36 @@
       carBody.rotation.x = pitch;
       carBody.rotation.z = roll;
 
-      // Keep shadow camera following the car
-      sun.position.set(carRoot.position.x + 20, 30, carRoot.position.z + 15);
+      const braking = input.brake || input.handbrake;
+      brakeGlowMat.opacity = THREE.MathUtils.lerp(brakeGlowMat.opacity, braking ? 0.92 : 0.16, Math.min(1, dt * 12));
+      brakeLight.intensity = THREE.MathUtils.lerp(brakeLight.intensity, braking ? 5.2 : 0.4, Math.min(1, dt * 12));
+
+      sun.position.set(carRoot.position.x + 30, 22, carRoot.position.z + 18);
       sun.target.position.copy(carRoot.position);
 
-      // Lagging chase camera + speed-based FOV
-      const idealOffset = new THREE.Vector3(
-        carRoot.position.x - forwardX * 6.8,
-        carRoot.position.y + 2.35,
-        carRoot.position.z - forwardZ * 6.8
-      );
-      camPos.lerp(idealOffset, Math.min(1, dt * 6.5));
+      const mode = camModes[camModeIdx];
+      let idealOffset, lookAhead;
+      if (mode === 'CHASE') {
+        idealOffset = new THREE.Vector3(carRoot.position.x - forwardX * 6.8, carRoot.position.y + 2.3, carRoot.position.z - forwardZ * 6.8);
+        lookAhead = 3.2;
+      } else if (mode === 'FAR') {
+        idealOffset = new THREE.Vector3(carRoot.position.x - forwardX * 10.5, carRoot.position.y + 3.8, carRoot.position.z - forwardZ * 10.5);
+        lookAhead = 4.0;
+      } else {
+        idealOffset = new THREE.Vector3(carRoot.position.x + forwardX * 0.45, carRoot.position.y + 1.15, carRoot.position.z + forwardZ * 0.45);
+        lookAhead = 14.0;
+      }
+      camPos.lerp(idealOffset, mode === 'HOOD' ? 1.0 : Math.min(1, dt * 6.5));
       camera.position.copy(camPos);
 
       camLook.set(
-        carRoot.position.x + forwardX * 3.0,
-        carRoot.position.y + 1.05,
-        carRoot.position.z + forwardZ * 3.0
+        carRoot.position.x + forwardX * lookAhead,
+        carRoot.position.y + (mode === 'HOOD' ? 1.05 : 1.0),
+        carRoot.position.z + forwardZ * lookAhead
       );
       camera.lookAt(camLook);
 
-      const targetFov = 52 + (Math.abs(speed) / maxSpeed) * 18;
+      const targetFov = 54 + (Math.abs(speed) / maxSpeed) * 20;
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, Math.min(1, dt * 5));
         camera.updateProjectionMatrix();
